@@ -1,0 +1,2 @@
+alpaca-py==0.45.0
+websockets==17.4
