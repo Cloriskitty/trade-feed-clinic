@@ -4,30 +4,43 @@ Trace an AI trading tool call or reconcile a stock order from saved activity exp
 
 | What are you investigating? | Open a demo |
 |---|---|
-| Did a tool call reach the broker? | [Agent Trade Inspector](https://cloriskitty.github.io/trade-feed-clinic/agent.html) · 6 traces |
+| Did a tool call reach the broker? | [Agent Trade Inspector](https://cloriskitty.github.io/trade-feed-clinic/agent.html) · Import a log or try 7 samples |
 | Why do the fills and order status disagree? | [Order reconciliation](https://cloriskitty.github.io/trade-feed-clinic/) · 7 examples · [Try a missing fill](https://cloriskitty.github.io/trade-feed-clinic/#3) |
 
 ## Agent Trade Inspector
 
-Try [a numeric price](https://cloriskitty.github.io/trade-feed-clinic/agent.html#2) and then [the same price as text](https://cloriskitty.github.io/trade-feed-clinic/agent.html#3). In the first trace the tool validator stops the request. In the second the broker endpoint returns HTTP 400. The response alone cannot isolate the invalid field.
+Drop a session file into the [inspector](https://cloriskitty.github.io/trade-feed-clinic/agent.html). No manual JSON conversion required for supported sessions. Or open the [timeout and retry example](https://cloriskitty.github.io/trade-feed-clinic/agent.html#0), click **View linked call** and compare the two submissions. The shared identifier links two attempts. It cannot prove that both executed.
 
-Select a step to see the evidence available up to that point. **Export findings** saves the diagnosis at the selected step. **Edit trace** lets you change the sample JSON and run the checks again. In [case 06](https://cloriskitty.github.io/trade-feed-clinic/agent.html#6), change the allowed symbol from XYZ to ABC. The permission conflict clears, but the agent still reports a full fill when the order shows only one of four units filled.
+1. Choose one session. **Where are my logs?** shows common locations. **Sample JSONL** downloads the selected synthetic input for a round trip through the same parser.
+2. Filter by tool, symbol or outcome, or select **Needs review**. Select a call to see the request and result with source line numbers or JSON array positions. Timestamps are shown in UTC when available.
+3. Check the pairing summary for missing IDs or malformed lines. It includes unrelated tools. **Export finding** saves only the selected projection. Review any symbols, prices, quantities and timestamps before sharing.
 
-### Where the cases came from
-
-All traces are synthetic. Historical reports describe particular setups and versions. These examples do not establish current defects or incident frequency.
-
-| Case | Evidence and reconstruction |
+| Input | Recognized records |
 |---|---|
-| [01 · Spread](https://cloriskitty.github.io/trade-feed-clinic/agent.html#1) | [MCP #97](https://github.com/alpacahq/alpaca-mcp-server/issues/97) reported an array arriving at validation as a string. The trace leaves the cause open. |
-| 02–03 · Limit price | [MCP #129](https://github.com/alpacahq/alpaca-mcp-server/issues/129) described two failures at different layers. Each trace represents one attempt. |
-| [04 · Read-only](https://cloriskitty.github.io/trade-feed-clinic/agent.html#4) | [MCP #127](https://github.com/alpacahq/alpaca-mcp-server/issues/127) raised missing tool annotations. The read-only session and cancellation request are hypothetical. |
-| [05 · Client block](https://cloriskitty.github.io/trade-feed-clinic/agent.html#5) | An Alpaca Slack discussion raised the possibility of a client stopping a request before MCP dispatch. We invented both the explicit block event and the agent's rejection claim. Missing server logs alone cannot prove a block. |
-| 06 · Symbol restriction | [MCP #130](https://github.com/alpacahq/alpaca-mcp-server/issues/130) proposed pre-trade checks. The order, partial fill and agent response are fictional. |
+| Claude Code · `~/.claude/projects/` | Session JSONL with `message.content` tool_use and tool_result blocks linked by tool_use_id |
+| Codex · `~/.codex/sessions/` | Session JSONL with response_item function_call or custom_tool_call and corresponding outputs linked by call_id |
+| Alpaca MCP | Recorded [JSON-RPC tools/call](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) exchanges from one connection, linked by request ID. Supports structuredContent, single text blocks with JSON and [Alpaca's data envelope](https://github.com/alpacahq/alpaca-mcp-server/blob/9daa38cc41d2327467b8dd83cceb06b457074cbc/src/alpaca_mcp_server/security.py#L64-L76). |
 
-**Input and limits.** Start with the closest example. Map one attempt to a JSON array in capture order, using the [stage fields](docs/inspect.js). Supply explicit observations, including the validator's expected and actual types if validation failed. Use whole units for order snapshots. Keep retries separate. The inspector checks recorded evidence and cannot enforce permissions, parse arbitrary chat logs or place orders. Redact secrets and account data before editing. Review exported findings before sharing them.
+**Scope.** Use one JSONL file up to 512 MiB with records up to 8 MiB, or a JSON array under 8 MiB. The [parser](docs/session.js) recognizes a subset of direct Alpaca tools. Claude Code and Codex require an Alpaca namespace. Bare supported names in RPC captures are assumed to be Alpaca candidates. CLI scripts, nested code execution, aliases, plain stderr, truncated output and version-specific wrappers can hide evidence. Multiple calls with reused IDs remain ambiguous. Unmatched responses are counted across the session, never assigned by proximity.
 
-Run both demos locally with `python3 -m http.server 8771 --bind 127.0.0.1 --directory docs` and open [the inspector](http://127.0.0.1:8771/agent.html). Run the inspector tests with `node --test test_agent.cjs`.
+**Privacy.** A browser worker parses the file locally. The inspector has no upload endpoint, broker connection or session storage. Only allowlisted fields enter the view. Raw message text, server error bodies and order IDs stay out of the report. Clear the session before leaving a shared computer. Never commit original transcripts.
+
+### Sample investigations
+
+All trading examples are synthetic. Historical reports describe particular setups and versions. Local session structure tests did not include verified live Alpaca orders.
+
+| Replay | Evidence and limits |
+|---|---|
+| [Timeout and retry](https://cloriskitty.github.io/trade-feed-clinic/agent.html#0) | Based on the [MCP timeout response](https://github.com/alpacahq/alpaca-mcp-server/blob/9daa38cc41d2327467b8dd83cceb06b457074cbc/src/alpaca_mcp_server/overrides.py#L24-L52). The second attempt and subsequent lookup are invented. |
+| [Spread](https://cloriskitty.github.io/trade-feed-clinic/agent.html#1) | [MCP #97](https://github.com/alpacahq/alpaca-mcp-server/issues/97) reported a validation failure involving array serialization. |
+| [Numeric limit](https://cloriskitty.github.io/trade-feed-clinic/agent.html#2) and [text limit](https://cloriskitty.github.io/trade-feed-clinic/agent.html#3) | [MCP #129](https://github.com/alpacahq/alpaca-mcp-server/issues/129) described validation and HTTP failures. HTTP 400 alone cannot establish the faulty field. |
+| [Cancellation](https://cloriskitty.github.io/trade-feed-clinic/agent.html#4) | No result is present. A missing response cannot establish permission or execution. |
+| [Permission signal](https://cloriskitty.github.io/trade-feed-clinic/agent.html#5) | Inspired by an Alpaca Slack discussion. The tool error is fictional. Verify any client block in the decision log. |
+| [Partial fill](https://cloriskitty.github.io/trade-feed-clinic/agent.html#6) | A later lookup returns four of ten shares filled. Follow the linked call to the submission. |
+
+For explicit approval rules and agent claims, the [single-attempt editor](https://cloriskitty.github.io/trade-feed-clinic/trace.html) retains six normalized examples including the [annotation](https://github.com/alpacahq/alpaca-mcp-server/issues/127) and [policy](https://github.com/alpacahq/alpaca-mcp-server/issues/130) scenarios. The session importer cannot infer those rules from chat.
+
+Run locally with `python3 -m http.server 8771 --bind 127.0.0.1 --directory docs` and open [the inspector](http://127.0.0.1:8771/agent.html). Run tests with `node --test test_agent.cjs test_session.cjs`.
 
 ## Order reconciliation
 
