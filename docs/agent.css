@@ -1,0 +1,22 @@
+.sub,.hint{color:var(--muted);margin-top:8px}
+.hint{font-size:13px}
+a{color:var(--green)}
+#verdict{background:#113f37;color:white;border-radius:15px;padding:22px 26px}
+#verdict small,#follow small{font:600 12px var(--mono);letter-spacing:1px;text-transform:uppercase}
+#verdict small{color:#c3f790}
+#verdict h2{font-size:clamp(21px,3vw,28px);margin:5px 0}
+#verdict p{color:#daeae5}
+.split{display:grid;grid-template-columns: 1fr 1.22fr;gap:18px;margin-top:18px}
+section{background:white;padding:22px;border:1px solid var(--edge);border-radius:15px;min-width:0}
+#steps{margin:18px 0}
+#steps button{display:flex;width:100%;align-items:center;text-align:left;gap:12px;margin-bottom:7px;padding:14px 12px;border-color:transparent;background:#f6f8f6}
+#steps small,#steps span{font:12px var(--mono)}
+#steps span{margin-left:auto;color:var(--muted);text-align:right}
+#steps button[aria-current=step],#steps button:hover{border-color:#398372;background:#e8f4ec;color:#115643}
+button:disabled{opacity:.45;cursor:default}
+pre{padding:16px;background:#f3f6f4;border-radius:10px;max-height:265px;overflow:auto;margin:15px 0}
+#follow,details{padding:12px 0;border-top:1px solid var(--edge)}
+#follow small{color:var(--green)}
+summary{cursor:pointer;color:#924518;font-weight:600}
+main{overflow-wrap:anywhere}
+@media(max-width:850px){.split{grid-template-columns:100%}section,#verdict{padding:16px}.case>div{max-width:100%}#steps button{gap:7px}}

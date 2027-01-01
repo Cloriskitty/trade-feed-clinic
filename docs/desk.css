@@ -69,3 +69,7 @@ input{font-size:13px}
 @media(max-width:850px){.grid{display:block}.summary{display:grid;grid-template-columns:1fr 1fr}.metric:nth-child(odd){border:none;padding-left:0}.case{align-items:start;flex-direction:column;gap:10px}header span{display:none}.metric b{font-size:22px}.panel,.summary{padding:16px}.line{flex-wrap:wrap;gap:6px}header b{font-size:16px;gap:6px}button,#edit,select{padding:8px;font-size:12px}main{padding:20px 0}.legend{gap:9px}.metric{min-width:0;overflow-wrap:anywhere;padding-right:0}}
 
 .reason{margin-top:12px;font-size:14px;color:#465e56}.bar i+i{border-left:1px solid white}.bar i{flex-shrink:0}
+
+header a{color:#176553;font-weight:600;text-decoration:none;font-size:14px}
+header a:hover{text-decoration:underline}
+@media(max-width:640px){header>div{flex-wrap:wrap;height:auto;padding:12px 0;gap:8px}header a{order:3;width:100%}}

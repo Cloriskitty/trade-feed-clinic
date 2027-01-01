@@ -1,8 +1,37 @@
 # Trade Feed Clinic
 
-**[Open the interactive demo →](https://cloriskitty.github.io/trade-feed-clinic/)** · [Try a missing fill](https://cloriskitty.github.io/trade-feed-clinic/#3) · [Run locally](COMPARISON.md)
+Trace an AI trading tool call or reconcile a stock order from saved activity exports. Both demos run in your browser without a brokerage account, API keys or uploads.
 
-Compare two activity exports and check an order snapshot in your browser. Pick one of seven examples or load redacted JSON files. No account, install or upload required. Use **Differences only** to find changed rows and **Inspect** to trace the evidence.
+| What are you investigating? | Open a demo |
+|---|---|
+| Did a tool call reach the broker? | [Agent Trade Inspector](https://cloriskitty.github.io/trade-feed-clinic/agent.html) · 6 traces |
+| Why do the fills and order status disagree? | [Order reconciliation](https://cloriskitty.github.io/trade-feed-clinic/) · 7 examples · [Try a missing fill](https://cloriskitty.github.io/trade-feed-clinic/#3) |
+
+## Agent Trade Inspector
+
+Try [a numeric price](https://cloriskitty.github.io/trade-feed-clinic/agent.html#2) and then [the same price as text](https://cloriskitty.github.io/trade-feed-clinic/agent.html#3). In the first trace the tool validator stops the request. In the second the broker endpoint returns HTTP 400. The response alone cannot isolate the invalid field.
+
+Select a step to see the evidence available up to that point. **Export findings** saves the diagnosis at the selected step. **Edit trace** lets you change the sample JSON and run the checks again. In [case 06](https://cloriskitty.github.io/trade-feed-clinic/agent.html#6), change the allowed symbol from XYZ to ABC. The permission conflict clears, but the agent still reports a full fill when the order shows only one of four units filled.
+
+### Where the cases came from
+
+All traces are synthetic. Historical reports describe particular setups and versions. These examples do not establish current defects or incident frequency.
+
+| Case | Evidence and reconstruction |
+|---|---|
+| [01 · Spread](https://cloriskitty.github.io/trade-feed-clinic/agent.html#1) | [MCP #97](https://github.com/alpacahq/alpaca-mcp-server/issues/97) reported an array arriving at validation as a string. The trace leaves the cause open. |
+| 02–03 · Limit price | [MCP #129](https://github.com/alpacahq/alpaca-mcp-server/issues/129) described two failures at different layers. Each trace represents one attempt. |
+| [04 · Read-only](https://cloriskitty.github.io/trade-feed-clinic/agent.html#4) | [MCP #127](https://github.com/alpacahq/alpaca-mcp-server/issues/127) raised missing tool annotations. The read-only session and cancellation request are hypothetical. |
+| [05 · Client block](https://cloriskitty.github.io/trade-feed-clinic/agent.html#5) | An Alpaca Slack discussion raised the possibility of a client stopping a request before MCP dispatch. We invented both the explicit block event and the agent's rejection claim. Missing server logs alone cannot prove a block. |
+| 06 · Symbol restriction | [MCP #130](https://github.com/alpacahq/alpaca-mcp-server/issues/130) proposed pre-trade checks. The order, partial fill and agent response are fictional. |
+
+**Input and limits.** Start with the closest example. Map one attempt to a JSON array in capture order, using the [stage fields](docs/inspect.js). Supply explicit observations, including the validator's expected and actual types if validation failed. Use whole units for order snapshots. Keep retries separate. The inspector checks recorded evidence and cannot enforce permissions, parse arbitrary chat logs or place orders. Redact secrets and account data before editing. Review exported findings before sharing them.
+
+Run both demos locally with `python3 -m http.server 8771 --bind 127.0.0.1 --directory docs` and open [the inspector](http://127.0.0.1:8771/agent.html). Run the inspector tests with `node --test test_agent.cjs`.
+
+## Order reconciliation
+
+Compare two activity exports and check an optional order snapshot. Use **Differences only** to find changed rows and **Inspect** to trace the evidence. [Local workspace instructions](COMPARISON.md).
 
 ## Can the fills you have explain the cumulative quantity?
 

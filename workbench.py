@@ -8,7 +8,9 @@ from compare import compare
 
 ROOT = Path(__file__).parent
 ADDRESS = ('127.0.0.1', 8766)
-ASSETS = {'/':('index.html','text/html'), '/desk.js':('desk.js','text/javascript'),
+ASSETS = {'/agent.html':('agent.html','text/html'), '/agent.js':('agent.js','text/javascript'),
+          '/agent.css':('agent.css','text/css'), '/inspect.js':('inspect.js','text/javascript'),
+          '/index.html':('index.html','text/html'), '/':('index.html','text/html'), '/desk.js':('desk.js','text/javascript'),
           '/desk.css':('desk.css','text/css')}
 
 
