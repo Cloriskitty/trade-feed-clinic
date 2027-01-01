@@ -1,5 +1,9 @@
 # Trade Feed Clinic
 
+**[Open the interactive demo →](https://cloriskitty.github.io/trade-feed-clinic/)** · [Try a missing fill](https://cloriskitty.github.io/trade-feed-clinic/#3) · [Run locally](COMPARISON.md)
+
+Compare two activity exports and check an order snapshot in your browser. Pick one of seven examples or load redacted JSON files. No account, install or upload required. Use **Differences only** to find changed rows and **Inspect** to trace the evidence.
+
 ## Can the fills you have explain the cumulative quantity?
 
 Inspect saved Alpaca FILL activity pages locally. No keys, package install, account access or order placement. Python 3.12 standard library.
